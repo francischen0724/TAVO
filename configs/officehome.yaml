@@ -1,0 +1,10 @@
+dataset: officehome
+target: Art
+data_root: ../data/OfficeHome
+split_dir: ../splits/officehome/Art
+device: cuda
+num_workers: 0
+num_classes: 65
+init_seed: 2026
+seeds: [0, 1, 2]
+strict_paper_splits: true

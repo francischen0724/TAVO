@@ -1,0 +1,12 @@
+dataset: mamamia
+target: NACT
+split_dir: ../splits/mamamia/NACT
+nnunet_preprocessed: ../data/nnUNet_preprocessed/Dataset1303_MAMAMIA
+plans: ../data/nnUNet_preprocessed/Dataset1303_MAMAMIA/nnUNetPlans.json
+dataset_json: ../data/nnUNet_preprocessed/Dataset1303_MAMAMIA/dataset.json
+device: cuda
+augmentation_workers: 0
+init_seed: 2026
+gradient_dimension: 4096
+seeds: [0, 1, 2]
+strict_paper_splits: true

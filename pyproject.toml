@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tavo-release"
+version = "0.2.0"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "numpy>=1.26,<3", "pyyaml>=6", "pillow>=10", "scipy>=1.11", "scikit-learn>=1.4", "cma==4.4.1"
+]
+
+[project.optional-dependencies]
+training = ["torch==2.9.0", "torchvision==0.24.0", "nnunetv2==2.6.2", "dynamic-network-architectures>=0.4.2,<0.5"]
+test = ["pytest>=8"]
+
+[project.scripts]
+tavo = "tavo_release.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tavo_release*"]
+exclude = ["legacy*", "tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

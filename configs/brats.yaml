@@ -1,0 +1,11 @@
+dataset: brats
+target: C5
+data_root: ../data/brats_slices
+split_dir: ../splits/brats/C5
+pretrained_weights: ../weights/efficientvit_seg_l1_ade20k.pt
+device: cuda
+num_workers: 0
+init_seed: 2026
+seeds: [0, 1, 2]
+strict_paper_splits: true
+brats_raw_label4: false
