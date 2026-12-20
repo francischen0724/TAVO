@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAVO: Target-Aware Source Curation for Budgeted Cross-Center Tumor Segmentation</title>
+<meta name="description" content="TAVO learns which outside cases to train on for each target hospital. Final training on 150 chosen cases beats training on the full pool at all 8 held-out centers. WACV 2027 oral.">
+<link rel="canonical" href="https://francischen0724.github.io/TAVO/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TAVO: choose which outside cases to train on">
+<meta property="og:description" content="150 chosen cases beat the full pool at all 8 held-out centers. WACV 2027 oral.">
+<meta property="og:url" content="https://francischen0724.github.io/TAVO/">
+<meta property="og:image" content="https://francischen0724.github.io/TAVO/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="TAVO: Target-Aware Source Curation for Budgeted Cross-Center Tumor Segmentation">
+<meta name="citation_author" content="Chen, Xiwen">
+<meta name="citation_author" content="Miao, Tong">
+<meta name="citation_author" content="Dong, Yueqi">
+<meta name="citation_author" content="Rajparia, Divya">
+<meta name="citation_author" content="Karimireddy, Sai Praneeth">
+<meta name="citation_author" content="Liu, Ruishan">
+<meta name="citation_publication_date" content="2027">
+<meta name="citation_arxiv_id" content="2611.36876">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23b9c3cd'%3E%3Ccircle cx='7' cy='7' r='4'/%3E%3Ccircle cx='25' cy='7' r='4'/%3E%3Ccircle cx='7' cy='25' r='4'/%3E%3Ccircle cx='25' cy='25' r='4'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e4570f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="hero-text">
+    <p class="venue">WACV 2027, oral presentation</p>
+    <h1><span>TAVO:</span> Target-Aware Source Curation for Budgeted Cross-Center Tumor Segmentation</h1>
+    <p class="authors">
+      <a href="https://francischen0724.github.io/">Xiwen Chen</a><sup>1*</sup>, Tong Miao<sup>1*</sup>, Yueqi Dong<sup>1</sup>, Divya Rajparia<sup>1,2</sup>, Sai Praneeth Karimireddy<sup>1</sup>, <a href="https://viterbi-web.usc.edu/~ruishanl/">Ruishan Liu</a><sup>1†</sup>
+    </p>
+    <p class="affil"><sup>1</sup>University of Southern California &nbsp; <sup>2</sup>IIT Hyderabad<br><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author</p>
+    <nav class="links" aria-label="Paper links">
+      <a class="primary" href="https://arxiv.org/abs/2611.36876">Paper</a>
+      <a href="https://github.com/francischen0724/TAVO">Code</a>
+      <a href="assets/TAVO_WACV2027_poster.pdf">Poster</a>
+      <a href="#cite">Cite</a>
+    </nav>
+  </div>
+  <figure class="pool">
+    <svg id="pool" role="img" aria-label="1,221 dots, one for each outside case. 150 of them are orange: the number TAVO keeps."></svg>
+    <figcaption>Each dot is one of the 1,221 outside cases available to target center C4. TAVO keeps <b>150</b> for final training. Which dots are orange is only illustrative.</figcaption>
+  </figure>
+</header>
+
+<main>
+<section class="wrap lead" aria-label="Summary">
+  <p>A hospital with few labels can borrow labeled cases from other centers. TAVO learns <strong>which of them to train on</strong>. With 150 chosen cases, typically about 12% of the pool, it beats training on the full pool at all 8 held-out centers.</p>
+  <dl class="stats">
+    <div><dt>+1.0 / +1.9</dt><dd>average Dice points on brain and breast over the strongest selection rule, with 150 cases</dd></div>
+    <div><dt>23 of 32</dt><dd>settings ranked first among 14 methods, ties included. The next best method has 5</dd></div>
+    <div><dt>31 of 32</dt><dd>settings ranked first or second. The other one is a third place. The next best method has 8</dd></div>
+  </dl>
+</section>
+
+<section class="wrap split">
+  <div>
+    <h2>More outside data is not always better</h2>
+    <p>Other centers may offer over a thousand labeled cases, but their scanners, protocols, and patients differ. Some cases help the target hospital. Others can hurt it. In our tests, 150 <em>random</em> cases matched the full pool on average.</p>
+    <p>Many rules exist for picking better cases. We tested eight of them on eight centers at four budgets. None won everywhere: the most frequent winner was best in only 9 of the 32 settings.</p>
+  </div>
+  <figure>
+    <img src="assets/setting.webp" width="1100" height="740" alt="Three source hospitals form a multi-center source pool. Some of their cases are sent to the target center, others are left out.">
+  </figure>
+</section>
+
+<section class="wrap" id="method">
+  <h2>Blend the rules, and let the target decide</h2>
+  <figure class="wide">
+    <a href="assets/pipeline.webp" title="Open the figure at full size"><img src="assets/pipeline.webp" width="2000" height="822" loading="lazy" alt="TAVO pipeline. Eight criteria rank the source pool, a weighted fusion builds a top-B subset, a short proxy training run is scored on target validation cases, and the score guides the next set of weights. The best weights give the subset for final training."></a>
+  </figure>
+  <ol class="steps">
+    <li><h3>Score</h3><p>A short warm-up model gives each outside case its features and gradients. Eight existing rules use them to rank every case.</p></li>
+    <li><h3>Blend</h3><p>Each rule gets a weight. TAVO merges the eight rankings and keeps the top cases within the budget.</p></li>
+    <li><h3>Search</h3><p>CMA-ES tries weights with short training runs, scored on the target’s own validation patients. The best few are retrained longer to confirm the winner.</p></li>
+  </ol>
+  <p class="after">The output is a list of cases. The model, the loss, and the inference cost stay the same.</p>
+</section>
+
+<section class="wrap" id="results">
+  <h2>First or second in 31 of 32 settings</h2>
+
+  <h3>Average Dice against the strongest methods</h3>
+  <p class="sub">All methods train on the same number of outside cases. The strongest rule and the strongest adaptation method are picked after the fact, separately for each column.</p>
+  <div class="scroll"><table id="best" class="num best"></table></div>
+
+  <div class="chart-head gapped">
+    <div>
+      <h3>Dice gain over training on the full pool</h3>
+      <p id="gain-note" aria-live="polite"></p>
+    </div>
+    <fieldset class="seg"><legend>Outside cases used</legend><div id="budgets"></div></fieldset>
+  </div>
+  <ul class="legend" aria-hidden="true"><li><i class="k-tavo"></i>TAVO</li><li><i class="k-rand"></i>Random cases</li></ul>
+  <div id="gain" class="plot"></div>
+  <details><summary>Show the Dice scores</summary><div class="scroll"><table id="gain-table" class="num"></table></div></details>
+
+  <div class="two">
+    <div>
+      <h3>Best to worst rank over 32 settings</h3>
+      <p class="sub">8 centers × 4 budgets, ranked by test Dice among 14 methods</p>
+      <div id="ranks" class="ranks"></div>
+      <p class="sub gap">DANN, MMD, ADVENT, and SE-ASA are domain adaptation methods. Every method except TAVO falls to 12th or lower at least once.</p>
+    </div>
+    <div>
+      <h3>The best blend changes with the center</h3>
+      <p class="sub">Learned weight of each rule, brain centers, 150 cases</p>
+      <table id="weights" class="heat"></table>
+      <p class="sub gap">For GBM, half the weight goes to KMeans. For C5, KCenter counts most.</p>
+    </div>
+  </div>
+
+  <h3 class="qual-h">Example segmentations, 150 cases</h3>
+  <div class="qual">
+    <span>Image and ground truth</span><span>Best single rule</span><span>Best domain adaptation</span><span><b>TAVO</b></span>
+    <img src="assets/gbm-image.webp" width="480" height="480" loading="lazy" alt="Brain MRI from center GBM with the ground-truth tumor outline">
+    <img src="assets/gbm-single.webp" width="480" height="480" loading="lazy" alt="Prediction of the best single rule on the GBM case">
+    <img src="assets/gbm-da.webp" width="480" height="480" loading="lazy" alt="Prediction of the best domain adaptation method on the GBM case">
+    <img src="assets/gbm-tavo.webp" width="480" height="480" loading="lazy" alt="Prediction of TAVO on the GBM case, close to the ground truth">
+    <img src="assets/nact-image.webp" width="480" height="480" loading="lazy" alt="Breast MRI from center NACT with the ground-truth tumor outline">
+    <img src="assets/nact-single.webp" width="480" height="480" loading="lazy" alt="Prediction of the best single rule on the NACT case">
+    <img src="assets/nact-da.webp" width="480" height="480" loading="lazy" alt="Prediction of the best domain adaptation method on the NACT case">
+    <img src="assets/nact-tavo.webp" width="480" height="480" loading="lazy" alt="Prediction of TAVO on the NACT case, close to the ground truth">
+  </div>
+  <p class="sub gap">Solid line: ground truth. Dashed line: prediction. Top: brain (GBM). Bottom: breast (NACT).</p>
+</section>
+
+<section class="wrap" id="notes">
+  <h2>Good to know</h2>
+  <dl class="facts">
+    <div><dt>Compute</dt><dd>Search plus final training takes 1.15 to 1.19 times the GPU-hours of one full-pool run. Inference costs nothing extra.</dd></div>
+    <div><dt>What it needs</dt><dd>Labeled target cases for training and validation, and access to the full pool for the short warm-up and the scoring.</dd></div>
+    <div><dt>Against domain adaptation</dt><dd>With 150 cases, TAVO averages 1.0 Dice points above the strongest domain adaptation method on brain and 2.2 on breast.</dd></div>
+    <div><dt>Beyond tumors</dt><dd>On OfficeHome image classification, TAVO has the best average accuracy at the same budget: 62.7%, against 62.2% for the next best. The full pool is still better there, at 67.2%.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap" id="cite">
+  <div class="cite-head"><h2>Cite</h2><button type="button" id="copy">Copy BibTeX</button></div>
+<pre id="bib">@inproceedings{chen2026tavo,
+  title     = {{TAVO}: Target-Aware Source Curation for Budgeted Cross-Center Tumor Segmentation},
+  author    = {Chen, Xiwen and Miao, Tong and Dong, Yueqi and Rajparia, Divya and Karimireddy, Sai Praneeth and Liu, Ruishan},
+  booktitle = {IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year      = {2027}
+}</pre>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><strong>Questions?</strong> Write to Xiwen (Francis) Chen, <a href="mailto:xiwenc@usc.edu">xiwenc@usc.edu</a>.<br>At WACV: oral session 1E, January 6, 2027, 11:08 AM, Grand Ballroom Salon III.</p>
+    <p>Supported by National Science Foundation grants 2613950 and 2613761.</p>
+  </div>
+</footer>
+<div id="tip" hidden></div>
+<script src="main.js"></script>
+</body>
+</html>
